@@ -61,7 +61,14 @@ public class InMemoryTransacaoRepository implements TransacaoRepository {
      * {@inheritDoc}
      */
     @Override
-    public boolean existePorId(final String id) {
-        return banco.containsKey(id);
+    public boolean salvarSeAusente(final Transacao transacao) {
+        final Transacao existente = banco.putIfAbsent(transacao.getId(), transacao);
+        if (existente != null) {
+            LOG.warn("Transação já existente, inserção ignorada. id={}", transacao.getId());
+            return false;
+        }
+        LOG.debug("Transação persistida em memória. id={}, status={}",
+                transacao.getId(), transacao.getDescricao().getStatus());
+        return true;
     }
 }

@@ -2,7 +2,7 @@
 
 API REST de pagamentos de cartão de crédito para o Tools Java Challenge. Ela cria (autoriza) pagamentos, estorna (cancela) e consulta transações, seguindo o contrato JSON do enunciado.
 
-O projeto usa Java 21 e Spring Boot 3, com a lógica de negócio isolada do framework (Clean Architecture / Ports & Adapters), validação em dois níveis, tratamento de erros centralizado, logs com `traceId` e 32 testes automatizados.
+O projeto usa Java 21 e Spring Boot 3, com a lógica de negócio isolada do framework (Clean Architecture / Ports & Adapters), validação em dois níveis, tratamento de erros centralizado, logs com `traceId` e 34 testes automatizados.
 
 ## O que a API faz
 
@@ -115,6 +115,8 @@ Se houvesse banco, o caminho em Clean seria não sujar o domínio: criar uma `Tr
 ### Por que memória e não banco/H2
 
 O enunciado é explícito ao dizer que não há necessidade de banco. Seguindo essa orientação, usei um `ConcurrentHashMap` atrás da porta `TransacaoRepository`. É simples, thread-safe e não adiciona dependência.
+
+A unicidade do `id` é garantida de forma atômica com `putIfAbsent` (método `salvarSeAusente` da porta), em vez de um "existe?" seguido de "salvar", que teria corrida entre requisições concorrentes com o mesmo `id`. Em banco, o equivalente seria uma constraint `UNIQUE`/`PRIMARY KEY` com tratamento do erro de duplicidade.
 
 H2 exigiria JPA/Hibernate, mapeamentos, schema e mais configuração para resolver algo que não foi pedido. Além disso, H2 em memória também perde os dados ao reiniciar, então o ganho real seria só de aparência. Como a persistência está atrás de uma porta, migrar para JPA/PostgreSQL depois é uma mudança localizada na infraestrutura, sem tocar no domínio.
 
@@ -297,11 +299,11 @@ curl -H "X-Trace-Id: meu-trace-123" http://localhost:8080/api/pagamentos
 ./mvnw test
 ```
 
-São 32 testes, divididos por camada:
+São 34 testes, divididos por camada:
 
 - Domínio: enums, objetos de valor, entidade e regras de estorno.
 - Aplicação: casos de uso com Mockito.
-- Web: `@WebMvcTest` com MockMvc cobrindo `201`, `200`, `400` e `404`.
+- Web: `@WebMvcTest` com MockMvc cobrindo `201`, `200`, `400`, `404` e `415`.
 - Contexto: um `@SpringBootTest` para garantir que tudo sobe e injeta corretamente.
 
 ## O que ficou de fora (e por quê)
@@ -310,7 +312,7 @@ São 32 testes, divididos por camada:
 - Sem dados de exemplo (seed): a base inicia vazia. Para testar consulta e estorno, crie primeiro via `POST` (veja [Exemplos com curl](#exemplos-com-curl)).
 - Sem autenticação/autorização, não foi pedido.
 - Sem paginação, o volume do escopo é pequeno.
-- Sem idempotência além da unicidade do `id`.
+- Sem idempotência: unicidade do `id` não é idempotência. Repetir um `POST` com o mesmo `id` retorna `409`, não a mesma resposta que a primeira chamada. Se houvesse cenário de retry, o caminho de produção seria um header `Idempotency-Key` tratado na borda (fora do domínio), não reaproveitar o `id` do recurso.
 - Sem MapStruct nem Lombok, para manter o código explícito.
 - A autorização é simulada, porque o enunciado não define critério para `AUTORIZADO`/`NEGADO`. A criação gera NSU e código e autoriza. A regra está isolada para receber critérios reais depois, como antifraude ou limite.
 

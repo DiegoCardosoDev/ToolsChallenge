@@ -16,8 +16,9 @@ import org.springframework.stereotype.Service;
 /**
  * Implementação do caso de uso de criação de pagamento.
  *
- * <p>Valida a unicidade do identificador, gera NSU e código de autorização,
- * monta o agregado de transação e o persiste através da porta de repositório.</p>
+ * <p>Garante a unicidade do identificador de forma atômica, gera NSU e código de
+ * autorização, monta o agregado de transação e o persiste através da porta de
+ * repositório.</p>
  *
  * @since 1.0.0
  */
@@ -48,11 +49,6 @@ public class CriarPagamentoService implements CriarPagamentoUseCase {
     public Transacao executar(final CriarPagamentoCommand command) {
         LOG.info("Iniciando criação de pagamento. id={}", command.id());
 
-        if (transacaoRepository.existePorId(command.id())) {
-            LOG.warn("Tentativa de criar pagamento com id duplicado. id={}", command.id());
-            throw new TransacaoJaExistenteException(command.id());
-        }
-
         final String nsu = geradorAutorizacao.gerarNsu();
         final String codigoAutorizacao = geradorAutorizacao.gerarCodigoAutorizacao();
 
@@ -72,8 +68,12 @@ public class CriarPagamentoService implements CriarPagamentoUseCase {
                 descricao,
                 formaPagamento);
 
-        final Transacao salva = transacaoRepository.salvar(transacao);
-        LOG.info("Pagamento criado com sucesso. id={}, status={}", salva.getId(), salva.getDescricao().getStatus());
-        return salva;
+        if (!transacaoRepository.salvarSeAusente(transacao)) {
+            LOG.warn("Tentativa de criar pagamento com id duplicado. id={}", command.id());
+            throw new TransacaoJaExistenteException(command.id());
+        }
+
+        LOG.info("Pagamento criado com sucesso. id={}, status={}", transacao.getId(), transacao.getDescricao().getStatus());
+        return transacao;
     }
 }

@@ -40,10 +40,14 @@ public interface TransacaoRepository {
     List<Transacao> listarTodas();
 
     /**
-     * Verifica se existe uma transação com o identificador informado.
+     * Persiste uma transação somente se ainda não existir outra com o mesmo id.
      *
-     * @param id identificador da transação.
-     * @return {@code true} se existir uma transação com o id informado.
+     * <p>A verificação e a inserção devem ocorrer de forma atômica, para evitar
+     * corrida entre requisições concorrentes que usem o mesmo identificador.</p>
+     *
+     * @param transacao transação a ser salva; não pode ser nula.
+     * @return {@code true} se a transação foi inserida; {@code false} se já existia
+     *         uma transação com o mesmo id.
      */
-    boolean existePorId(String id);
+    boolean salvarSeAusente(Transacao transacao);
 }

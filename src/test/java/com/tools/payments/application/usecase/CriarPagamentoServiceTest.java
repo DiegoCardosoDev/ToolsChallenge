@@ -20,7 +20,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -48,10 +47,9 @@ class CriarPagamentoServiceTest {
 
     @Test
     void deveCriarPagamentoAutorizado() {
-        when(transacaoRepository.existePorId("100")).thenReturn(false);
         when(geradorAutorizacao.gerarNsu()).thenReturn("1234567890");
         when(geradorAutorizacao.gerarCodigoAutorizacao()).thenReturn("147258369");
-        when(transacaoRepository.salvar(any(Transacao.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(transacaoRepository.salvarSeAusente(any(Transacao.class))).thenReturn(true);
 
         final Transacao resultado = service.executar(command("100"));
 
@@ -59,16 +57,18 @@ class CriarPagamentoServiceTest {
         assertThat(resultado.getDescricao().getNsu()).isEqualTo("1234567890");
         assertThat(resultado.getDescricao().getCodigoAutorizacao()).isEqualTo("147258369");
         assertThat(resultado.getId()).isEqualTo("100");
-        verify(transacaoRepository).salvar(any(Transacao.class));
+        verify(transacaoRepository).salvarSeAusente(any(Transacao.class));
     }
 
     @Test
     void deveFalharQuandoIdJaExistir() {
-        when(transacaoRepository.existePorId("100")).thenReturn(true);
+        when(geradorAutorizacao.gerarNsu()).thenReturn("1234567890");
+        when(geradorAutorizacao.gerarCodigoAutorizacao()).thenReturn("147258369");
+        when(transacaoRepository.salvarSeAusente(any(Transacao.class))).thenReturn(false);
 
         assertThatThrownBy(() -> service.executar(command("100")))
                 .isInstanceOf(TransacaoJaExistenteException.class);
 
-        verifyNoInteractions(geradorAutorizacao);
+        verify(transacaoRepository).salvarSeAusente(any(Transacao.class));
     }
 }
