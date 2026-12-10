@@ -2,6 +2,7 @@ package com.tools.payments.application.usecase;
 
 import com.tools.payments.application.command.CriarPagamentoCommand;
 import com.tools.payments.application.port.GeradorAutorizacao;
+import com.tools.payments.application.port.in.CriarPagamentoUseCase;
 import com.tools.payments.domain.enums.StatusTransacao;
 import com.tools.payments.domain.exception.TransacaoJaExistenteException;
 import com.tools.payments.domain.model.Descricao;
@@ -13,7 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
- * Caso de uso responsável por criar (autorizar) um novo pagamento.
+ * Implementação do caso de uso de criação de pagamento.
  *
  * <p>Valida a unicidade do identificador, gera NSU e código de autorização,
  * monta o agregado de transação e o persiste através da porta de repositório.</p>
@@ -21,32 +22,29 @@ import org.springframework.stereotype.Service;
  * @since 1.0.0
  */
 @Service
-public class CriarPagamentoUseCase {
+public class CriarPagamentoService implements CriarPagamentoUseCase {
 
-    private static final Logger LOG = LoggerFactory.getLogger(CriarPagamentoUseCase.class);
+    private static final Logger LOG = LoggerFactory.getLogger(CriarPagamentoService.class);
 
     private final TransacaoRepository transacaoRepository;
     private final GeradorAutorizacao geradorAutorizacao;
 
     /**
-     * Cria o caso de uso.
+     * Cria o serviço de aplicação.
      *
      * @param transacaoRepository porta de persistência de transações.
      * @param geradorAutorizacao  porta de geração de NSU e código de autorização.
      */
-    public CriarPagamentoUseCase(final TransacaoRepository transacaoRepository,
+    public CriarPagamentoService(final TransacaoRepository transacaoRepository,
                                  final GeradorAutorizacao geradorAutorizacao) {
         this.transacaoRepository = transacaoRepository;
         this.geradorAutorizacao = geradorAutorizacao;
     }
 
     /**
-     * Executa a criação de um pagamento.
-     *
-     * @param command dados do pagamento a ser criado.
-     * @return a transação criada e autorizada.
-     * @throws TransacaoJaExistenteException caso já exista transação com o mesmo id.
+     * {@inheritDoc}
      */
+    @Override
     public Transacao executar(final CriarPagamentoCommand command) {
         LOG.info("Iniciando criação de pagamento. id={}", command.id());
 

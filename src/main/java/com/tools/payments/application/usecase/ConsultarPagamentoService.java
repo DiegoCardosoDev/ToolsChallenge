@@ -1,5 +1,6 @@
 package com.tools.payments.application.usecase;
 
+import com.tools.payments.application.port.in.ConsultarPagamentoUseCase;
 import com.tools.payments.domain.exception.TransacaoNaoEncontradaException;
 import com.tools.payments.domain.model.Transacao;
 import com.tools.payments.domain.port.TransacaoRepository;
@@ -10,7 +11,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * Caso de uso responsável por consultar pagamentos.
+ * Implementação do caso de uso de consulta de pagamentos.
  *
  * <p>Permite buscar uma transação pelo identificador ou listar todas as
  * transações existentes.</p>
@@ -18,28 +19,25 @@ import java.util.List;
  * @since 1.0.0
  */
 @Service
-public class ConsultarPagamentoUseCase {
+public class ConsultarPagamentoService implements ConsultarPagamentoUseCase {
 
-    private static final Logger LOG = LoggerFactory.getLogger(ConsultarPagamentoUseCase.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ConsultarPagamentoService.class);
 
     private final TransacaoRepository transacaoRepository;
 
     /**
-     * Cria o caso de uso.
+     * Cria o serviço de aplicação.
      *
      * @param transacaoRepository porta de persistência de transações.
      */
-    public ConsultarPagamentoUseCase(final TransacaoRepository transacaoRepository) {
+    public ConsultarPagamentoService(final TransacaoRepository transacaoRepository) {
         this.transacaoRepository = transacaoRepository;
     }
 
     /**
-     * Busca uma transação pelo identificador.
-     *
-     * @param id identificador da transação.
-     * @return a transação encontrada.
-     * @throws TransacaoNaoEncontradaException caso a transação não exista.
+     * {@inheritDoc}
      */
+    @Override
     public Transacao buscarPorId(final String id) {
         LOG.info("Consultando pagamento por id. id={}", id);
         return transacaoRepository.buscarPorId(id)
@@ -50,10 +48,9 @@ public class ConsultarPagamentoUseCase {
     }
 
     /**
-     * Lista todas as transações.
-     *
-     * @return lista de transações; vazia caso não exista nenhuma.
+     * {@inheritDoc}
      */
+    @Override
     public List<Transacao> listarTodas() {
         LOG.info("Listando todos os pagamentos.");
         final List<Transacao> transacoes = transacaoRepository.listarTodas();
