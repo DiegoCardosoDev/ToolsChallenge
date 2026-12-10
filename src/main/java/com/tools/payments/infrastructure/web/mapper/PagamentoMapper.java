@@ -21,6 +21,7 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 
 /**
  * Mapper responsável por converter entre os DTOs web e os modelos de domínio.
@@ -35,7 +36,7 @@ import java.time.format.DateTimeParseException;
 public class PagamentoMapper {
 
     private static final DateTimeFormatter DATA_HORA_FORMATTER =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+            DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm:ss").withResolverStyle(ResolverStyle.STRICT);
 
     /**
      * Converte a requisição de pagamento em um comando de aplicação.
