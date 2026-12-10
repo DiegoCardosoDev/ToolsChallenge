@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Pattern;
  * DTO com os dados da transação recebidos na requisição de pagamento.
  *
  * @param cartao         número do cartão mascarado (ex.: {@code 4444********1234}).
- * @param id             identificador único da transação (somente dígitos).
+ * @param id             identificador único da transação.
  * @param descricao      detalhes da transação.
  * @param formaPagamento forma de pagamento.
  * @since 1.0.0
@@ -22,7 +22,6 @@ public record TransacaoRequest(
         String cartao,
 
         @NotBlank(message = "O id é obrigatório.")
-        @Pattern(regexp = "^\\d+$", message = "O id deve conter apenas dígitos.")
         String id,
 
         @NotNull(message = "A descrição é obrigatória.")

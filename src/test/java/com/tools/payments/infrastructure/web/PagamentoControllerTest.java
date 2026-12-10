@@ -120,4 +120,38 @@ class PagamentoControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.transacao.descricao.status").value("CANCELADO"));
     }
+
+    @Test
+    void deveAceitarIdNaoNumerico() throws Exception {
+        when(criarPagamentoUseCase.executar(any())).thenReturn(TransacaoFixture.autorizada("uuid-abc-123"));
+        final String comIdTexto = """
+                {
+                  "transacao": {
+                    "cartao": "4444********1234",
+                    "id": "uuid-abc-123",
+                    "descricao": {
+                      "valor": "10.00",
+                      "dataHora": "01/05/2021 18:30:00",
+                      "estabelecimento": "PetShop"
+                    },
+                    "formaPagamento": { "tipo": "AVISTA", "parcelas": "1" }
+                  }
+                }
+                """;
+
+        mockMvc.perform(post("/api/pagamentos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(comIdTexto))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.transacao.id").value("uuid-abc-123"));
+    }
+
+    @Test
+    void deveRetornar415QuandoContentTypeNaoSuportado() throws Exception {
+        mockMvc.perform(post("/api/pagamentos")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("texto qualquer"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.status").value(415));
+    }
 }

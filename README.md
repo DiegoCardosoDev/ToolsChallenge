@@ -141,6 +141,7 @@ O `GlobalExceptionHandler` (`@RestControllerAdvice`) converte as exceções em u
 | `HttpMessageNotReadableException` | `400` |
 | `NoResourceFoundException` | `404` |
 | `HttpRequestMethodNotSupportedException` | `405` |
+| `HttpMediaTypeNotSupportedException` | `415` |
 | Qualquer outra `Exception` | `500`, sem expor detalhes internos |
 
 ### Rastreabilidade
@@ -154,7 +155,7 @@ O mapeamento aqui não é cópia de campo por campo. Envolve converter texto em 
 ### Detalhes de modelagem
 
 - Dinheiro como `BigDecimal` no domínio, nunca `double`. Na resposta vira string com duas casas, como `"500.50"`, para casar com o contrato.
-- `id` como `String`. O `id` é um identificador (a identidade da transação), não um valor numérico com que eu vá fazer cálculo. Manter como texto preserva zeros à esquerda e prefixos, casa direto com o contrato (`"id": "100023568900001"`) e evita perda de precisão de número grande quando o JSON é lido por clientes como o JavaScript, que não representam com segurança inteiros acima de 2^53. A alternativa seria `Long`, já que hoje o valor é só dígitos, mas isso amarraria o modelo a um formato específico e obrigaria conversão. A validação de "só dígitos" fica no DTO.
+- `id` como `String`. O `id` é um identificador (a identidade da transação), não um valor numérico com que eu vá fazer cálculo. Manter como texto preserva zeros à esquerda e prefixos, casa direto com o contrato (`"id": "100023568900001"`) e evita perda de precisão de número grande quando o JSON é lido por clientes como o JavaScript, que não representam com segurança inteiros acima de 2^53. A alternativa seria `Long`, mas isso amarraria o modelo a um formato específico e obrigaria conversão. Como o enunciado só exige que o `id` seja único, não imponho formato: ele é obrigatório e a unicidade é garantida no caso de uso.
 - `parcelas` como `String`, porque o contrato manda `"1"`. O DTO valida o formato e o domínio converte para inteiro e exige que seja positivo.
 - `tipo` como enum com valor textual, para representar `"PARCELADO LOJA"` sem gambiarra.
 - Data com `ResolverStyle.STRICT`, então `31/02/2021` é rejeitada com `400` em vez de virar `28/02` silenciosamente.

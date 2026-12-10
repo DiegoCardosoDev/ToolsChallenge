@@ -15,6 +15,7 @@ import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -153,6 +154,20 @@ public class GlobalExceptionHandler {
                                                              final HttpServletRequest request) {
         LOG.warn("Método HTTP não suportado: {}", ex.getMethod());
         return build(HttpStatus.METHOD_NOT_ALLOWED, "Método HTTP não suportado.", request, List.of());
+    }
+
+    /**
+     * Trata tipo de conteúdo (Content-Type) não suportado (HTTP 415).
+     *
+     * @param ex      exceção lançada.
+     * @param request requisição corrente.
+     * @return resposta padronizada de erro.
+     */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiError> handleMediaTypeNaoSuportado(final HttpMediaTypeNotSupportedException ex,
+                                                                final HttpServletRequest request) {
+        LOG.warn("Tipo de conteúdo não suportado: {}", ex.getContentType());
+        return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Tipo de conteúdo não suportado. Use application/json.", request, List.of());
     }
 
     /**
