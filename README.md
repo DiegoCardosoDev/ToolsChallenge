@@ -154,7 +154,7 @@ O mapeamento aqui não é cópia de campo por campo. Envolve converter texto em 
 ### Detalhes de modelagem
 
 - Dinheiro como `BigDecimal` no domínio, nunca `double`. Na resposta vira string com duas casas, como `"500.50"`, para casar com o contrato.
-- `id` como `String`. É um identificador, não uma quantidade: preserva zeros e prefixos e evita perda de precisão de número grande em JSON. A validação de "só dígitos" fica no DTO.
+- `id` como `String`. O `id` é um identificador (a identidade da transação), não um valor numérico com que eu vá fazer cálculo. Manter como texto preserva zeros à esquerda e prefixos, casa direto com o contrato (`"id": "100023568900001"`) e evita perda de precisão de número grande quando o JSON é lido por clientes como o JavaScript, que não representam com segurança inteiros acima de 2^53. A alternativa seria `Long`, já que hoje o valor é só dígitos, mas isso amarraria o modelo a um formato específico e obrigaria conversão. A validação de "só dígitos" fica no DTO.
 - `parcelas` como `String`, porque o contrato manda `"1"`. O DTO valida o formato e o domínio converte para inteiro e exige que seja positivo.
 - `tipo` como enum com valor textual, para representar `"PARCELADO LOJA"` sem gambiarra.
 - Data com `ResolverStyle.STRICT`, então `31/02/2021` é rejeitada com `400` em vez de virar `28/02` silenciosamente.
@@ -255,8 +255,10 @@ Com a aplicação rodando, a documentação fica em:
 
 ## Exemplos com curl
 
+A aplicação sobe sem dados, então o primeiro passo é criar um pagamento. O exemplo abaixo cria e, em seguida, consulta, lista e estorna a mesma transação.
+
 ```bash
-# criar
+# 1) criar (use o "id" do JSON para as próximas chamadas)
 curl -X POST http://localhost:8080/api/pagamentos \
   -H "Content-Type: application/json" \
   -d '{
@@ -272,13 +274,13 @@ curl -X POST http://localhost:8080/api/pagamentos \
     }
   }'
 
-# consultar por id
+# 2) consultar por id
 curl http://localhost:8080/api/pagamentos/100023568900001
 
-# listar
+# 3) listar
 curl http://localhost:8080/api/pagamentos
 
-# estornar
+# 4) estornar
 curl -X POST http://localhost:8080/api/pagamentos/100023568900001/estorno
 ```
 
@@ -304,6 +306,7 @@ São 32 testes, divididos por camada:
 ## O que ficou de fora (e por quê)
 
 - Sem banco de dados, conforme o enunciado. A persistência em memória está atrás de uma porta.
+- Sem dados de exemplo (seed): a base inicia vazia. Para testar consulta e estorno, crie primeiro via `POST` (veja [Exemplos com curl](#exemplos-com-curl)).
 - Sem autenticação/autorização, não foi pedido.
 - Sem paginação, o volume do escopo é pequeno.
 - Sem idempotência além da unicidade do `id`.
