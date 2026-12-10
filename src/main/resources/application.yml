@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: tools-payments-api
+
+server:
+  port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    root: INFO
+    com.tools.payments: DEBUG
